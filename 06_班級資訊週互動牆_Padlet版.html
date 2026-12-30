@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國小資訊週｜數位小偵探作品互動牆</title>
+  <style>
+    :root {
+      --bg: #fffbeb;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --radius: 20px;
+      --shadow: 0 6px 18px rgba(37, 99, 235, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 45%, #fce7f3 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Vibrant Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(90deg, #2563eb 0%, #0ea5e9 50%, #10b981 100%);
+      color: #ffffff;
+      padding: 14px 20px;
+      box-shadow: 0 4px 18px rgba(14, 165, 233, 0.28);
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #fbbf24;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 0 #d97706;
+      animation: floatIcon 3s ease-in-out infinite;
+    }
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 900;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
+    .brand p {
+      margin: 2px 0 0 0;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.92);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      border: 2px solid rgba(255,255,255,0.45);
+      background: rgba(255,255,255,0.95);
+      color: #0f172a;
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
+    .btn:active { transform: translateY(0); }
+    .btn-cta {
+      background: #fbbf24;
+      color: #0f172a;
+      border-color: #f59e0b;
+      box-shadow: 0 3px 0 #d97706;
+    }
+    .btn-cta:hover { background: #fcd34d; }
+    .btn-primary {
+      background: #2563eb;
+      color: #fff;
+      border-color: #1d4ed8;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-active {
+      background: #fef08a;
+      border-color: #eab308;
+      color: #854d0e;
+    }
+
+    /* Filter Bar */
+    .controls {
+      max-width: 1280px;
+      margin: 18px auto 0 auto;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .tab {
+      border: 2px solid #ffffff;
+      background: rgba(255,255,255,0.88);
+      color: #334155;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .tab:hover { transform: scale(1.04); }
+    .tab.active {
+      background: linear-gradient(135deg, #f97316, #ec4899);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
+    }
+    .search-sort {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 12px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus, select:focus, textarea:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+    }
+
+    /* Board Grid */
+    .board {
+      max-width: 1280px;
+      margin: 18px auto 60px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+    .card {
+      border-radius: var(--radius);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px) rotate(-0.4deg);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+    }
+    .card-header {
+      padding: 14px 16px 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .author-meta {
+      font-size: 12px;
+      color: #334155;
+      margin-top: 6px;
+      font-weight: 700;
+    }
+    .card-title {
+      margin: 6px 16px 4px 16px;
+      font-size: 17px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .card-desc {
+      margin: 0 16px 12px 16px;
+      font-size: 13px;
+      color: #334155;
+      white-space: pre-line;
+    }
+    .card-media {
+      margin: 0 16px 12px 16px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 2px solid rgba(255,255,255,0.9);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .card-media img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+    .card-media:hover img { transform: scale(1.03); }
+    .file-pill {
+      margin: 0 16px 12px 16px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.9);
+      border: 2px dashed #60a5fa;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .file-pill a, .link-btn {
+      color: #2563eb;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .file-pill a:hover, .link-btn:hover { text-decoration: underline; }
+
+    /* Reactions */
+    .reactions {
+      padding: 10px 16px;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(255,255,255,0.65);
+    }
+    .react-group { display: flex; gap: 6px; }
+    .react-btn {
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .react-btn:hover { border-color: #f59e0b; transform: scale(1.08); }
+    .react-btn:active { transform: scale(1.22); }
+    .comment-toggle {
+      background: none;
+      border: none;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .comment-toggle:hover { color: #2563eb; }
+
+    /* Comments */
+    .comments-box {
+      padding: 10px 16px 14px 16px;
+      background: rgba(255,255,255,0.82);
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      font-size: 13px;
+    }
+    .comment-item {
+      padding: 6px 0;
+      border-bottom: 1px dashed rgba(15, 23, 42, 0.1);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .comment-item:last-of-type { border-bottom: none; }
+    .comment-author { font-weight: 800; color: #1d4ed8; }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0 6px 0;
+    }
+    .chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .chip:hover { background: #dbeafe; transform: scale(1.05); }
+    .comment-form {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .comment-row { display: flex; gap: 6px; }
+    .comment-row input { flex: 1; padding: 6px 10px; font-size: 12px; }
+    .btn-del {
+      background: none;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .btn-del:hover { background: #fee2e2; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 24px 55px rgba(0,0,0,0.25);
+      animation: popIn 0.2s ease-out;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-header h2 { margin: 0; font-size: 19px; font-weight: 900; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .form-group label { font-size: 13px; font-weight: 800; color: #334155; }
+    .dropzone {
+      border: 2px dashed #60a5fa;
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      background: #eff6ff;
+      cursor: pointer;
+      font-size: 13px;
+      color: #1e40af;
+      font-weight: 600;
+    }
+    .dropzone.dragover { border-color: #2563eb; background: #dbeafe; }
+    .color-picker { display: flex; gap: 8px; }
+    .color-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid rgba(0,0,0,0.15);
+      cursor: pointer;
+    }
+    .color-dot.selected { outline: 3px solid #2563eb; outline-offset: 2px; }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      background: rgba(255,255,255,0.9);
+      border-radius: 22px;
+      color: var(--muted);
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Leaderboard list */
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 14px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-weight: 700;
+    }
+    .rank-row.top1 { background: #fef9c3; border-color: #facc15; }
+    .rank-row.top2 { background: #f1f5f9; border-color: #cbd5e1; }
+    .rank-row.top3 { background: #ffedd5; border-color: #fdba74; }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .topbar { padding: 12px 14px; }
+      .board { padding: 0 14px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">🕵️</div>
+        <div>
+          <h1 id="boardTitle" contenteditable="true" title="點擊可修改標題">國小高年級資訊週｜數位小偵探作品互動牆</h1>
+          <p id="boardSubtitle" contenteditable="true" title="點擊可修改副標題">上傳上課照片、Canva 海報、Scratch 程式與 PPT 簡報，一起按讚＋留言給同學鼓勵！</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-cta" onclick="playSound('click'); openAddModal()">＋ 新增作品 / 照片</button>
+        <button class="btn" onclick="playSound('click'); openLeaderboard()">🏆 人氣榜</button>
+        <button class="btn" onclick="luckyPick()">🎲 幸運抽籤</button>
+        <button class="btn" id="soundBtn" onclick="toggleSound()">🔊 音效：開</button>
+        <button class="btn" id="teacherBtn" onclick="toggleTeacherMode()">👩‍🏫 管理</button>
+        <button class="btn" onclick="exportBoard()">💾 備份</button>
+        <button class="btn" onclick="document.getElementById('importFile').click()">📂 還原</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBoard(event)" />
+      </div>
+    </div>
+  </header>
+
+  <section class="controls">
+    <div class="tabs" id="categoryTabs">
+      <button class="tab active" data-cat="all" onclick="setCategory('all')">✨ 全部作品</button>
+      <button class="tab" data-cat="photo" onclick="setCategory('photo')">📸 上課照片</button>
+      <button class="tab" data-cat="canva" onclick="setCategory('canva')">🎨 Canva / 海報</button>
+      <button class="tab" data-cat="scratch" onclick="setCategory('scratch')">🐱 Scratch 程式</button>
+      <button class="tab" data-cat="ppt" onclick="setCategory('ppt')">📊 PPT 簡報</button>
+    </div>
+    <div class="search-sort">
+      <input type="search" class="input" id="searchInput" placeholder="搜尋班級、姓名或作品..." oninput="renderBoard()" />
+      <select id="sortSelect" onchange="playSound('click'); renderBoard()">
+        <option value="newest">🕒 最新發布</option>
+        <option value="popular">🔥 最多人氣</option>
+      </select>
+    </div>
+  </section>
+
+  <main class="board" id="board"></main>
+
+  <!-- 新增作品 Modal -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📤 分享我的資訊週作品 / 照片</h2>
+        <button class="btn" onclick="closeAddModal()">✕ 關閉</button>
+      </div>
+      <form onsubmit="submitPost(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>作品分類</label>
+            <select id="postCat" required>
+              <option value="photo">📸 上課照片花絮</option>
+              <option value="canva">🎨 Canva / 海報設計</option>
+              <option value="scratch">🐱 Scratch 程式作品</option>
+              <option value="ppt">📊 PPT 簡報作品</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>班級與姓名（或組別）</label>
+            <input class="input" id="postAuthor" placeholder="例：六年甲班 王小明" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>作品標題</label>
+          <input class="input" id="postTitle" placeholder="例：防範網路釣魚宣導海報" required />
+        </div>
+
+        <div class="form-group">
+          <label>作品介紹 / 心得</label>
+          <textarea id="postDesc" rows="2" placeholder="簡單介紹你的作品靈感或學到了什麼！"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>方式 A：上傳圖片或檔案（照片、海報圖檔、PPT、.sb3）</label>
+          <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+            點擊選擇檔案，或將照片 / 海報 / PPT 拖曳到這裡<br>
+            <span style="font-size:12px;">（圖片會自動壓縮優化；檔案建議 1.5MB 以內，較大檔案建議貼下方連結）</span>
+          </div>
+          <input type="file" id="fileInput" accept="image/*,.pdf,.ppt,.pptx,.sb3" style="display:none" onchange="handleFileSelect(event)" />
+          <div id="filePreview" style="margin-top:6px;font-size:13px;color:#0284c7;font-weight:700;"></div>
+        </div>
+
+        <div class="form-group">
+          <label>方式 B：貼上作品連結（Canva 分享連結、Scratch 網址、Google 簡報）</label>
+          <input class="input" id="postUrl" type="url" placeholder="例：https://scratch.mit.edu/projects/12345678 或 Canva 連結" />
+        </div>
+
+        <div class="form-group">
+          <label>便條紙顏色</label>
+          <div class="color-picker" id="colorPicker">
+            <div class="color-dot selected" data-color="#ffffff" style="background:#ffffff" onclick="selectColor(this)"></div>
+            <div class="color-dot" data-color="#dbeafe" style="background:#dbeafe" onclick="selectColor(this)"></div>
+            <div class="color-dot" data-color="#dcfce7" style="background:#dcfce7" onclick="selectColor(this)"></div>
+            <div class="color-dot" data-color="#fef08a" style="background:#fef08a" onclick="selectColor(this)"></div>
+            <div class="color-dot" data-color="#f3e8ff" style="background:#f3e8ff" onclick="selectColor(this)"></div>
+            <div class="color-dot" data-color="#ffe4e6" style="background:#ffe4e6" onclick="selectColor(this)"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button type="button" class="btn" onclick="closeAddModal()">取消</button>
+          <button type="submit" class="btn btn-cta">🚀 發布到互動牆</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 詳細預覽 Modal -->
+  <div class="modal-backdrop" id="detailModal" onclick="if(event.target===this)closeDetailModal()">
+    <div class="modal" style="max-width:780px;">
+      <div class="modal-header">
+        <h2 id="detailTitle">作品預覽</h2>
+        <button class="btn" onclick="closeDetailModal()">✕ 關閉</button>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- 人氣榜 Modal -->
+  <div class="modal-backdrop" id="rankModal" onclick="if(event.target===this)closeRankModal()">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-header">
+        <h2>🏆 資訊週人氣作品排行榜</h2>
+        <button class="btn" onclick="closeRankModal()">✕ 關閉</button>
+      </div>
+      <div id="rankBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'info_week_padlet_v2';
+    const CAT_META = {
+      photo:   { label: '📸 上課照片', badgeBg: 'linear-gradient(135deg, #0284c7, #06b6d4)' },
+      canva:   { label: '🎨 Canva / 海報', badgeBg: 'linear-gradient(135deg, #7c3aed, #ec4899)' },
+      scratch: { label: '🐱 Scratch 程式', badgeBg: 'linear-gradient(135deg, #ea580c, #f59e0b)' },
+      ppt:     { label: '📊 PPT 簡報', badgeBg: 'linear-gradient(135deg, #059669, #10b981)' }
+    };
+    const QUICK_FEEDBACK = ['👍 設計超用心！', '🎨 配色很好看！', '🤖 程式很有趣！', '💡 學到很多！'];
+
+    let teacherMode = false;
+    let soundEnabled = true;
+    let activeCategory = 'all';
+    let selectedColor = '#ffffff';
+    let pendingFile = null;
+
+    /* ===== Web Audio API 活潑互動音效（完全免外部音檔） ===== */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', delay = 0, vol = 0.14) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration);
+    }
+
+    function playSound(kind) {
+      if (!soundEnabled) return;
+      if (kind === 'click') {
+        playTone(660, 0.07, 'sine', 0, 0.1);
+      } else if (kind === 'like') {
+        playTone(523.25, 0.1, 'triangle', 0, 0.15);
+        playTone(783.99, 0.14, 'triangle', 0.07, 0.15);
+      } else if (kind === 'comment') {
+        playTone(440, 0.08, 'sine', 0, 0.12);
+        playTone(587.33, 0.12, 'sine', 0.06, 0.12);
+      } else if (kind === 'publish') {
+        playTone(523.25, 0.12, 'triangle', 0, 0.16);
+        playTone(659.25, 0.12, 'triangle', 0.09, 0.16);
+        playTone(783.99, 0.12, 'triangle', 0.18, 0.16);
+        playTone(1046.5, 0.28, 'triangle', 0.27, 0.18);
+      } else if (kind === 'lucky') {
+        [440, 494, 523, 587, 659, 784, 880, 1046].forEach((f, idx) => {
+          playTone(f, 0.08, 'sine', idx * 0.055, 0.12);
+        });
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundBtn');
+      btn.textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+      if (soundEnabled) playSound('like');
+    }
+
+    /* ===== 慶祝紙花特效 ===== */
+    function launchConfetti(count = 55) {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#f97316', '#ec4899', '#2563eb', '#10b981', '#fbbf24', '#8b5cf6'];
+      const pieces = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 100,
+        w: 8 + Math.random() * 6,
+        h: 6 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 6,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 12,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot * Math.PI / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 95) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function makeSampleSvg(bg1, bg2, emoji, title, sub) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
+        <rect width="800" height="480" fill="url(#g)" rx="24"/>
+        <circle cx="400" cy="180" r="82" fill="rgba(255,255,255,0.28)"/>
+        <text x="400" y="208" font-size="86" text-anchor="middle">${emoji}</text>
+        <text x="400" y="320" font-size="36" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="sans-serif">${title}</text>
+        <text x="400" y="370" font-size="22" fill="rgba(255,255,255,0.92)" text-anchor="middle" font-family="sans-serif">${sub}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_POSTS = [
+      {
+        id: 'sample-1',
+        category: 'photo',
+        author: '資訊組 示範',
+        title: '五乙電腦課：AI 真假圖片火眼金睛大挑戰',
+        desc: '大家分組討論哪一張照片是 AI 生成的，還找出手指頭跟背景文字的破綻，超認真！',
+        image: makeSampleSvg('#0284c7', '#06b6d4', '📸', '電腦課實作花絮', '歡迎老師上傳課堂照片與同學分享'),
+        url: '',
+        fileName: '',
+        fileData: '',
+        bg: '#dbeafe',
+        reactions: { like: 12, heart: 8, star: 5 },
+        comments: [
+          { id: 'c1', author: '五乙 小萱', text: '那張貓咪吃拉麵的圖居然是 AI 畫的，太逼真了！' }
+        ],
+        createdAt: Date.now() - 400000
+      },
+      {
+        id: 'sample-2',
+        category: 'canva',
+        author: '六年甲班 陳小宇',
+        title: '【Canva 海報】資安三不三要守則',
+        desc: '我用 Canva 做了一張「不亂點陌生連結」的海報，希望大家不要被免費遊戲點數騙了！',
+        image: makeSampleSvg('#7c3aed', '#ec4899', '🎨', '資安三不三要海報', 'Canva 設計作品示範'),
+        url: 'https://www.canva.com/',
+        fileName: '',
+        fileData: '',
+        bg: '#f3e8ff',
+        reactions: { like: 9, heart: 11, star: 7 },
+        comments: [
+          { id: 'c2', author: '六甲 老師', text: '重點整理得很清楚，配色也很亮眼！' }
+        ],
+        createdAt: Date.now() - 300000
+      },
+      {
+        id: 'sample-3',
+        category: 'scratch',
+        author: '六年丙班 林小安',
+        title: '【Scratch 遊戲】資安防詐迷宮大冒險',
+        desc: '貼上 Scratch 網址後，點開就能直接在網頁裡試玩！要避開釣魚連結才能拿到寶藏喔。',
+        image: makeSampleSvg('#ea580c', '#f59e0b', '🐱', 'Scratch 互動遊戲', '支援貼上 scratch.mit.edu 網址直接內嵌試玩'),
+        url: 'https://scratch.mit.edu/projects/10128407/',
+        fileName: '',
+        fileData: '',
+        bg: '#fef08a',
+        reactions: { like: 15, heart: 10, star: 14 },
+        comments: [
+          { id: 'c3', author: '六丙 阿哲', text: '🤖 程式很有趣！我破關了！' }
+        ],
+        createdAt: Date.now() - 200000
+      },
+      {
+        id: 'sample-4',
+        category: 'ppt',
+        author: '五年甲班 第三組',
+        title: '【PPT 簡報】AI 會犯錯嗎？認識 AI 幻覺',
+        desc: '我們整理了 5 個向 AI 提問時要注意的查證技巧，歡迎下載簡報或留言給我們建議。',
+        image: '',
+        url: '',
+        fileName: 'AI素養分組報告_五甲第三組.pptx（範例）',
+        fileData: '',
+        bg: '#dcfce7',
+        reactions: { like: 7, heart: 4, star: 6 },
+        comments: [],
+        createdAt: Date.now() - 100000
+      }
+    ];
+
+    function loadPosts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...DEFAULT_POSTS];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...DEFAULT_POSTS];
+      } catch {
+        return [...DEFAULT_POSTS];
+      }
+    }
+
+    let posts = loadPosts();
+
+    function savePosts() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+      } catch {
+        alert('瀏覽器儲存空間已滿！建議點選右上角「💾 備份」並刪除部分較大的舊檔案。');
+      }
+    }
+
+    function extractScratchId(url) {
+      if (!url) return null;
+      const m = url.match(/scratch\.mit\.edu\/projects\/(\d+)/i);
+      return m ? m[1] : null;
+    }
+
+    function setCategory(cat) {
+      playSound('click');
+      activeCategory = cat;
+      document.querySelectorAll('.tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.cat === cat);
+      });
+      renderBoard();
+    }
+
+    function toggleTeacherMode() {
+      playSound('click');
+      teacherMode = !teacherMode;
+      const btn = document.getElementById('teacherBtn');
+      btn.classList.toggle('btn-active', teacherMode);
+      btn.textContent = teacherMode ? '👩‍🏫 管理：開啟' : '👩‍🏫 管理';
+      renderBoard();
+    }
+
+    function renderBoard() {
+      const board = document.getElementById('board');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const sort = document.getElementById('sortSelect').value;
+
+      let list = posts.filter(p => {
+        const matchCat = activeCategory === 'all' || p.category === activeCategory;
+        const matchQuery = !query ||
+          p.title.toLowerCase().includes(query) ||
+          p.author.toLowerCase().includes(query) ||
+          (p.desc || '').toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      if (sort === 'popular') {
+        list.sort((a, b) => (b.reactions.like + b.reactions.heart + b.reactions.star) - (a.reactions.like + a.reactions.heart + a.reactions.star));
+      } else {
+        list.sort((a, b) => b.createdAt - a.createdAt);
+      }
+
+      if (list.length === 0) {
+        board.innerHTML = `<div class="empty-state"><h3>🔍 目前沒有符合條件的作品</h3><p>點擊右上角「＋ 新增作品 / 照片」來發布第一則分享吧！</p></div>`;
+        return;
+      }
+
+      board.innerHTML = list.map(p => {
+        const meta = CAT_META[p.category] || CAT_META.photo;
+        const scratchId = extractScratchId(p.url);
+        const mediaHtml = p.image
+          ? `<div class="card-media" onclick="playSound('click'); openDetail('${p.id}')"><img src="${p.image}" alt="${escapeHtml(p.title)}" loading="lazy" /></div>`
+          : '';
+        const linkHtml = p.url
+          ? `<div class="file-pill">
+               <span>${scratchId ? '🐱 Scratch 互動作品' : '🔗 作品外部連結'}</span>
+               ${scratchId
+                 ? `<span class="link-btn" onclick="playSound('click'); openDetail('${p.id}')">▶ 點擊試玩</span>`
+                 : `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener">開啟連結 ↗</a>`}
+             </div>`
+          : '';
+        const fileHtml = p.fileName
+          ? `<div class="file-pill">
+               <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📎 ${escapeHtml(p.fileName)}</span>
+               ${p.fileData
+                 ? `<a href="${p.fileData}" download="${escapeHtml(p.fileName)}">下載 ⬇</a>`
+                 : `<span style="color:#64748b;font-size:12px;">範例檔</span>`}
+             </div>`
+          : '';
+
+        return `
+          <article class="card" style="background:${p.bg || '#ffffff'}">
+            <div class="card-header">
+              <div>
+                <span class="badge" style="background:${meta.badgeBg}">${meta.label}</span>
+                <div class="author-meta">👤 ${escapeHtml(p.author)}</div>
+              </div>
+              ${teacherMode ? `<button class="btn-del" onclick="deletePost('${p.id}')">🗑️ 刪除</button>` : ''}
+            </div>
+            <h3 class="card-title">${escapeHtml(p.title)}</h3>
+            ${p.desc ? `<p class="card-desc">${escapeHtml(p.desc)}</p>` : ''}
+            ${mediaHtml}
+            ${linkHtml}
+            ${fileHtml}
+
+            <div class="reactions">
+              <div class="react-group">
+                <button class="react-btn" onclick="react('${p.id}','like')">👍 ${p.reactions.like}</button>
+                <button class="react-btn" onclick="react('${p.id}','heart')">❤️ ${p.reactions.heart}</button>
+                <button class="react-btn" onclick="react('${p.id}','star')">🌟 ${p.reactions.star}</button>
+              </div>
+              <button class="comment-toggle" onclick="playSound('click'); toggleComments('${p.id}')">
+                💬 回饋 (${p.comments.length})
+              </button>
+            </div>
+
+            <div class="comments-box" id="comments-${p.id}">
+              ${p.comments.map(c => `
+                <div class="comment-item">
+                  <div><span class="comment-author">${escapeHtml(c.author)}：</span>${escapeHtml(c.text)}</div>
+                  ${teacherMode ? `<button class="btn-del" onclick="deleteComment('${p.id}','${c.id}')">✕</button>` : ''}
+                </div>
+              `).join('')}
+              <div class="quick-chips">
+                ${QUICK_FEEDBACK.map(txt => `<span class="chip" onclick="quickFill('${p.id}','${txt}')">${txt}</span>`).join('')}
+              </div>
+              <form class="comment-form" onsubmit="addComment(event, '${p.id}')">
+                <div class="comment-row">
+                  <input class="input" id="c-author-${p.id}" placeholder="班級姓名" style="max-width:95px;" required />
+                  <input class="input" id="c-text-${p.id}" placeholder="寫下鼓勵的話..." required />
+                  <button type="submit" class="btn btn-primary" style="padding:6px 10px;font-size:12px;">送出</button>
+                </div>
+              </form>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function react(id, type) {
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+      post.reactions[type] = (post.reactions[type] || 0) + 1;
+      playSound('like');
+      if (type === 'star') launchConfetti(22);
+      savePosts();
+      renderBoard();
+    }
+
+    function quickFill(id, text) {
+      playSound('click');
+      const input = document.getElementById(`c-text-${id}`);
+      if (input) { input.value = text; input.focus(); }
+    }
+
+    function addComment(e, id) {
+      e.preventDefault();
+      const authorEl = document.getElementById(`c-author-${id}`);
+      const textEl = document.getElementById(`c-text-${id}`);
+      const post = posts.find(p => p.id === id);
+      if (!post || !authorEl.value.trim() || !textEl.value.trim()) return;
+      post.comments.push({ id: 'c-' + Date.now(), author: authorEl.value.trim(), text: textEl.value.trim() });
+      playSound('comment');
+      savePosts();
+      renderBoard();
+    }
+
+    function deletePost(id) {
+      if (!confirm('確定要刪除這則作品嗎？')) return;
+      posts = posts.filter(p => p.id !== id);
+      savePosts();
+      renderBoard();
+    }
+
+    function deleteComment(postId, commentId) {
+      const post = posts.find(p => p.id === postId);
+      if (!post) return;
+      post.comments = post.comments.filter(c => c.id !== commentId);
+      savePosts();
+      renderBoard();
+    }
+
+    function toggleComments(id) {
+      const box = document.getElementById(`comments-${id}`);
+      if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    /* 人氣排行榜 */
+    function openLeaderboard() {
+      const sorted = [...posts].sort((a, b) =>
+        (b.reactions.like + b.reactions.heart + b.reactions.star) - (a.reactions.like + a.reactions.heart + a.reactions.star)
+      ).slice(0, 5);
+      const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+      document.getElementById('rankBody').innerHTML = sorted.map((p, i) => {
+        const total = p.reactions.like + p.reactions.heart + p.reactions.star;
+        const cls = i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
+        return `<div class="rank-row ${cls}">
+          <div>${medals[i]} ${escapeHtml(p.title)} <span style="font-size:12px;color:#475569;">(${escapeHtml(p.author)})</span></div>
+          <div style="color:#d97706;">✨ ${total} 分</div>
+        </div>`;
+      }).join('') || '<p>目前還沒有作品喔！</p>';
+      document.getElementById('rankModal').classList.add('open');
+      launchConfetti(35);
+    }
+    function closeRankModal() { document.getElementById('rankModal').classList.remove('open'); }
+
+    /* 幸運抽籤（隨機選作品上台分享） */
+    function luckyPick() {
+      if (posts.length === 0) return alert('目前沒有作品可以抽籤喔！');
+      playSound('lucky');
+      launchConfetti(45);
+      const picked = posts[Math.floor(Math.random() * posts.length)];
+      setTimeout(() => openDetail(picked.id, true), 350);
+    }
+
+    /* Detail Modal */
+    function openDetail(id, isLucky = false) {
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+      document.getElementById('detailTitle').textContent = (isLucky ? '🎲 幸運抽中分享：' : '') + post.title;
+      const scratchId = extractScratchId(post.url);
+      let html = `<p style="color:#475569;margin-top:0;font-weight:700;">👤 ${escapeHtml(post.author)}</p>`;
+      if (scratchId) {
+        html += `<div style="position:relative;padding-bottom:82%;height:0;overflow:hidden;border-radius:12px;border:2px solid #e2e8f0;">
+          <iframe src="https://scratch.mit.edu/projects/${scratchId}/embed" allowtransparency="true" width="485" height="402" frameborder="0" scrolling="no" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;"></iframe>
+        </div>`;
+      } else if (post.image) {
+        html += `<img src="${post.image}" style="width:100%;border-radius:12px;max-height:70vh;object-fit:contain;background:#f8fafc;" />`;
+      }
+      if (post.desc) html += `<p style="margin-top:12px;">${escapeHtml(post.desc)}</p>`;
+      if (post.url) html += `<p><a href="${escapeHtml(post.url)}" target="_blank" rel="noopener" class="btn btn-primary">🔗 在新視窗開啟原始連結</a></p>`;
+      document.getElementById('detailBody').innerHTML = html;
+      document.getElementById('detailModal').classList.add('open');
+    }
+    function closeDetailModal() {
+      document.getElementById('detailBody').innerHTML = '';
+      document.getElementById('detailModal').classList.remove('open');
+    }
+
+    /* Add Modal */
+    function openAddModal() {
+      pendingFile = null;
+      document.getElementById('filePreview').textContent = '';
+      document.getElementById('addModal').classList.add('open');
+    }
+    function closeAddModal() { document.getElementById('addModal').classList.remove('open'); }
+    function selectColor(el) {
+      playSound('click');
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedColor = el.dataset.color;
+    }
+
+    const dropzone = document.getElementById('dropzone');
+    dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]);
+    });
+
+    function handleFileSelect(e) { if (e.target.files[0]) processFile(e.target.files[0]); }
+
+    function processFile(file) {
+      const preview = document.getElementById('filePreview');
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 1100;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            pendingFile = { kind: 'image', name: file.name, dataUrl: canvas.toDataURL('image/jpeg', 0.82) };
+            preview.innerHTML = `✅ 已載入圖片：${escapeHtml(file.name)}`;
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      } else {
+        if (file.size > 1.8 * 1024 * 1024) {
+          alert('這個檔案超過 1.8MB，建議上傳到 Google 雲端硬碟後，改貼下方連結喔！');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = ev => {
+          pendingFile = { kind: 'file', name: file.name, dataUrl: ev.target.result };
+          preview.innerHTML = `✅ 已載入檔案：${escapeHtml(file.name)}`;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function submitPost(e) {
+      e.preventDefault();
+      posts.unshift({
+        id: 'post-' + Date.now(),
+        category: document.getElementById('postCat').value,
+        author: document.getElementById('postAuthor').value.trim(),
+        title: document.getElementById('postTitle').value.trim(),
+        desc: document.getElementById('postDesc').value.trim(),
+        url: document.getElementById('postUrl').value.trim(),
+        image: pendingFile && pendingFile.kind === 'image' ? pendingFile.dataUrl : '',
+        fileName: pendingFile && pendingFile.kind === 'file' ? pendingFile.name : '',
+        fileData: pendingFile && pendingFile.kind === 'file' ? pendingFile.dataUrl : '',
+        bg: selectedColor,
+        reactions: { like: 0, heart: 0, star: 0 },
+        comments: [],
+        createdAt: Date.now()
+      });
+      savePosts();
+      e.target.reset();
+      closeAddModal();
+      playSound('publish');
+      launchConfetti(70);
+      activeCategory = 'all';
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.cat === 'all'));
+      renderBoard();
+    }
+
+    function exportBoard() {
+      playSound('click');
+      const blob = new Blob([JSON.stringify(posts, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `資訊週互動牆備份_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function importBoard(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!Array.isArray(data)) throw new Error();
+          posts = data;
+          savePosts();
+          renderBoard();
+          playSound('publish');
+          alert('匯入成功！已還原所有作品與學生回饋。');
+        } catch {
+          alert('檔案格式不正確，請選擇原本匯出的 .json 備份檔。');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    renderBoard();
+  </script>
+</body>
+</html>

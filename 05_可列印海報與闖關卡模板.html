@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>國小高年級資訊週 - 可列印海報與闖關集點卡模板</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", sans-serif;
+      background: #eef2f7;
+      margin: 0;
+      padding: 20px;
+      color: #1e293b;
+    }
+    .toolbar {
+      max-width: 210mm;
+      margin: 0 auto 16px auto;
+      background: #ffffff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .toolbar p {
+      margin: 0;
+      font-size: 14px;
+      color: #475569;
+    }
+    .btn-print {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-print:hover {
+      background: #1d4ed8;
+    }
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto 24px auto;
+      background: #ffffff;
+      padding: 14mm;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      page-break-after: always;
+    }
+    [contenteditable="true"]:hover {
+      outline: 2px dashed #60a5fa;
+      border-radius: 4px;
+    }
+
+    /* Page 1: Poster */
+    .poster {
+      border: 6px solid #0284c7;
+      border-radius: 24px;
+      padding: 24px;
+      height: 268mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #e0f2fe 0%, #ffffff 35%, #f0fdf4 100%);
+      text-align: center;
+    }
+    .poster-badge {
+      display: inline-block;
+      background: #f59e0b;
+      color: #ffffff;
+      font-weight: bold;
+      padding: 6px 20px;
+      border-radius: 999px;
+      font-size: 18px;
+      letter-spacing: 2px;
+    }
+    .poster-title {
+      font-size: 46px;
+      font-weight: 900;
+      color: #0f172a;
+      margin: 12px 0 8px 0;
+      line-height: 1.2;
+    }
+    .poster-subtitle {
+      font-size: 24px;
+      font-weight: 700;
+      color: #0284c7;
+      margin: 0;
+    }
+    .poster-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 20px 0;
+      text-align: left;
+    }
+    .station-box {
+      background: #ffffff;
+      border: 2px solid #bae6fd;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 6px rgba(2,132,199,0.08);
+    }
+    .station-box h3 {
+      margin: 0 0 6px 0;
+      color: #0369a1;
+      font-size: 18px;
+    }
+    .station-box p {
+      margin: 0;
+      font-size: 14px;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .poster-info {
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 18px 24px;
+      font-size: 18px;
+      line-height: 1.8;
+    }
+    .poster-info strong {
+      color: #fbbf24;
+    }
+
+    /* Page 2: Stamp Cards (2 per page) */
+    .cards-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 14mm;
+      height: 268mm;
+      justify-content: space-between;
+    }
+    .stamp-card {
+      border: 3px dashed #0284c7;
+      border-radius: 18px;
+      padding: 16px 20px;
+      height: 124mm;
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 8px;
+    }
+    .card-header h2 {
+      margin: 0;
+      font-size: 22px;
+      color: #0369a1;
+    }
+    .student-fields {
+      font-size: 15px;
+      font-weight: bold;
+    }
+    .stamps-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .stamp-circle {
+      flex: 1;
+      border: 2px solid #38bdf8;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .stamp-circle .num {
+      font-size: 12px;
+      font-weight: bold;
+      color: #0284c7;
+    }
+    .stamp-circle .name {
+      font-size: 13px;
+      font-weight: bold;
+      color: #1e293b;
+    }
+    .stamp-circle .box {
+      height: 38px;
+      border-top: 1px dashed #cbd5e1;
+      margin-top: 6px;
+      font-size: 11px;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-footer {
+      background: #fef3c7;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: #92400e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    @media print {
+      body {
+        background: none;
+        padding: 0;
+      }
+      .toolbar {
+        display: none;
+      }
+      .page {
+        box-shadow: none;
+        margin: 0;
+        padding: 0;
+        width: auto;
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <p>💡 提示：點擊下方海報或集點卡上的文字即可直接修改學校名稱、日期與關卡內容！</p>
+    <button class="btn-print" onclick="window.print()">🖨️ 列印 / 另存 PDF</button>
+  </div>
+
+  <!-- 第 1 頁：活動宣傳海報 -->
+  <div class="page">
+    <div class="poster">
+      <div>
+        <div class="poster-badge" contenteditable="true">OO 國小 115 學年度 高年級資訊週</div>
+        <h1 class="poster-title" contenteditable="true">數位小偵探<br>AI 探索 × 資安大冒險</h1>
+        <p class="poster-subtitle" contenteditable="true">聰明用 AI・安全上網去・挑戰拿好禮！</p>
+      </div>
+
+      <div class="poster-grid">
+        <div class="station-box">
+          <h3 contenteditable="true">🎣 關卡 1：釣魚訊息抓抓樂</h3>
+          <p contenteditable="true">誰是詐騙大魔王？60 秒揪出假中獎、假點數陷阱！</p>
+        </div>
+        <div class="station-box">
+          <h3 contenteditable="true">🔐 關卡 2：超強密碼守門員</h3>
+          <p contenteditable="true">設計一組駭客也猜不到的超強密碼短語！</p>
+        </div>
+        <div class="station-box">
+          <h3 contenteditable="true">🤖 關卡 3：AI 還是真人？</h3>
+          <p contenteditable="true">睜大雙眼！找出 AI 生成圖片裡的破綻！</p>
+        </div>
+        <div class="station-box">
+          <h3 contenteditable="true">🧩 關卡 4：程式小迷宮</h3>
+          <p contenteditable="true">不用電腦也能寫程式！排好指令卡帶隊友走出迷宮！</p>
+        </div>
+        <div class="station-box" style="grid-column: span 2;">
+          <h3 contenteditable="true">🛡️ 關卡 5：數位禮儀與足跡情境站</h3>
+          <p contenteditable="true">遇到網路霸凌或陌生網友要照片怎麼辦？答出防護三步驟就過關！</p>
+        </div>
+      </div>
+
+      <div class="poster-info" contenteditable="true">
+        <strong>📅 活動日期：</strong>O 月 O 日（週一）至 O 月 O 日（週五）<br>
+        <strong>📍 闖關地點：</strong>學校穿堂 ／ 電腦教室（課間大下課與午休開放）<br>
+        <strong>🎁 獎勵辦法：</strong>集滿 3 關換小禮物，集滿 5 關參加週五「資訊小達人」大抽獎！
+      </div>
+    </div>
+  </div>
+
+  <!-- 第 2 頁：闖關集點卡（一張 A4 兩份） -->
+  <div class="page">
+    <div class="cards-wrapper">
+      <!-- 集點卡 1 -->
+      <div class="stamp-card">
+        <div class="card-header">
+          <h2 contenteditable="true">🕵️ 資訊週闖關集點卡</h2>
+          <div class="student-fields">____ 年 ____ 班 &nbsp; 姓名：____________</div>
+        </div>
+        <div class="stamps-row">
+          <div class="stamp-circle">
+            <div class="num">關卡 1</div>
+            <div class="name" contenteditable="true">釣魚訊息<br>抓抓樂</div>
+            <div class="box">過關蓋章</div>
+          </div>
+          <div class="stamp-circle">
+            <div class="num">關卡 2</div>
+            <div class="name" contenteditable="true">超強密碼<br>守門員</div>
+            <div class="box">過關蓋章</div>
+          </div>
+          <div class="stamp-circle">
+            <div class="num">關卡 3</div>
+            <div class="name" contenteditable="true">AI 還是<br>真人？</div>
+            <div class="box">過關蓋章</div>
+          </div>
+          <div class="stamp-circle">
+            <div class="num">關卡 4</div>
+            <div class="name" contenteditable="true">不插電<br>程式迷宮</div>
+            <div class="box">過關蓋章</div>
+          </div>
+          <div class="stamp-circle">
+            <div class="num">關卡 5</div>
+            <div class="name" contenteditable="true">數位禮儀<br>情境站</div>
+            <div class="box">過關蓋章</div>
+          </div>
+        </div>
+        <div class="card-footer" contenteditable="true">
+          <span>★ 集滿 3 格兌換過關禮；集滿 5 格投入抽獎箱參加週五抽獎！</span>
+          <span>兌獎核章：________</span>
+        </div>
+      </div>
+
+      <!-- 集點卡 2 -->
+      <div class="stamp-card">
+        <div class="card-header">
+          <h2 contenteditable="true">🕵️ 資訊週闖關集點卡</h2>
+          <div class="student-fields">____ 年 ____ 班 &nbsp; 姓名：____________</div>
+        </div>
+        <div class="stamps-row">
+          <div class="stamp-circle">
+            <div class="num">關卡 1</div>
+            <div class="name" contenteditable="true">釣魚訊息<br>抓抓樂</div>
+            <div class="box">過關蓋章</div>
+          </div>
+          <div class="stamp-circle">
+            <div class="num">關卡 2</div>
+            <div class="name" contenteditable="true">超強密碼<br>守門員</div>
+            <div class="box">過關蓋章</div>
+          </div>
+          <div class="stamp-circle">
+            <div class="num">關卡 3</div>
+            <div class="name" contenteditable="true">AI 還是<br>真人？</div>
+            <div class="box">過關蓋章</div>
+          </div>
+          <div class="stamp-circle">
+            <div class="num">關卡 4</div>
+            <div class="name" contenteditable="true">不插電<br>程式迷宮</div>
+            <div class="box">過關蓋章</div>
+          </div>
+          <div class="stamp-circle">
+            <div class="num">關卡 5</div>
+            <div class="name" contenteditable="true">數位禮儀<br>情境站</div>
+            <div class="box">過關蓋章</div>
+          </div>
+        </div>
+        <div class="card-footer" contenteditable="true">
+          <span>★ 集滿 3 格兌換過關禮；集滿 5 格投入抽獎箱參加週五抽獎！</span>
+          <span>兌獎核章：________</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

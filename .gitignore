@@ -1,0 +1,6 @@
+node_modules/
+.wrangler/
+.dev.vars
+.DS_Store
+互動牆_主機多人同步版/data/uploads/*
+!互動牆_主機多人同步版/data/uploads/.gitkeep
